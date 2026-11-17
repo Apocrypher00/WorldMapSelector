@@ -11,11 +11,6 @@ namespace WMS::MapMarkerOverride
         thread_local RE::BSTArray<RE::ObjectRefHandle> selectedMapMarkerHandles;
         thread_local bool suppressActualWorldMarkers = false;
 
-        // Skyrim's native function to collect map marker handles from a worldspace.
-		// Takes the worldspace to collect from, a pointer to the destination array, and a boolean to include hidden markers.
-        using CollectMapMarkerHandles_t = void (*)(RE::TESWorldSpace*, RE::BSTArray<RE::ObjectRefHandle>*, bool);
-        static REL::Relocation<CollectMapMarkerHandles_t> collectMapMarkerHandles{};
-
         namespace Trampoline
         {
             // Skyrim's native function to add the player's current location marker to the map.
@@ -35,6 +30,14 @@ namespace WMS::MapMarkerOverride
             // SE and VR receive the complete handle array and own the loop themselves.
             using AddMarkersFromHandlesSE_t = std::uint64_t (*)(RE::BSTArray<RE::ObjectRefHandle>*, RE::BSTArray<RE::MapMenuMarker>**);
             AddMarkersFromHandlesSE_t addMarkersFromHandlesSE = nullptr;
+        }
+
+        namespace Native
+        {
+            // Skyrim's native function to collect map marker handles from a worldspace.
+            // Takes the worldspace to collect from, a pointer to the destination array, and a boolean to include hidden markers.
+            using CollectMapMarkerHandles_t = void (*)(RE::TESWorldSpace*, RE::BSTArray<RE::ObjectRefHandle>*, bool);
+            static REL::Relocation<CollectMapMarkerHandles_t> collectMapMarkerHandles{};
         }
 
         std::size_t AppendSelectedMapMarkers(RE::BSTArray<RE::MapMenuMarker>* mapMarkers)
@@ -76,7 +79,7 @@ namespace WMS::MapMarkerOverride
 
 			// Collect all map marker handles from the selected worldspace.
 			selectedMapMarkerHandles.clear();
-            collectMapMarkerHandles(selectedWorldspace, std::addressof(selectedMapMarkerHandles), false);
+            Native::collectMapMarkerHandles(selectedWorldspace, std::addressof(selectedMapMarkerHandles), false);
 
             // Append the selected handles through this runtime's original ordinary-marker pipeline.
             const auto markersAdded = AppendSelectedMapMarkers(mapMarkers);
@@ -129,7 +132,7 @@ namespace WMS::MapMarkerOverride
     // Resolve native functions called directly by the marker overrides.
     void ResolveNativeFunctions()
     {
-        collectMapMarkerHandles = REL::RelocationID(20089, 20536);
+        Native::collectMapMarkerHandles = REL::RelocationID(20089, 20536);
     }
 
     // Creates the ordinary world-marker detours in a disabled state.

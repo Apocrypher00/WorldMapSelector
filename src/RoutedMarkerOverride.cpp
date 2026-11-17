@@ -9,17 +9,20 @@ namespace WMS::RoutedMarkerOverride
         // True only while a remote world-map call is synchronously processing quest or custom-destination routes on this thread.
         thread_local bool processingSelectedMapRoutes = false;
 
-        using BindCustomDestinationMarker_t = RE::RefHandle* (*)(RE::RefHandle*, RE::BSTArray<RE::MapMenuMarker>*);
-        BindCustomDestinationMarker_t originalBindCustomDestinationMarker = nullptr;
+        namespace Trampoline
+        {
+            using BindCustomDestinationMarker_t = RE::RefHandle* (*)(RE::RefHandle*, RE::BSTArray<RE::MapMenuMarker>*);
+            BindCustomDestinationMarker_t bindCustomDestinationMarker = nullptr;
 
-        using AppendQuestMarkers_t = void (*)(RE::BSTArray<RE::MapMenuMarker>*, void*, std::uint32_t);
-        AppendQuestMarkers_t originalAppendQuestMarkers = nullptr;
+            using AppendQuestMarkers_t = void (*)(RE::BSTArray<RE::MapMenuMarker>*, void*, std::uint32_t);
+            AppendQuestMarkers_t appendQuestMarkers = nullptr;
 
-        using ResolveRoutedMarkerHandle_t = RE::RefHandle* (*)(RE::RefHandle*, RE::RefHandle*, RE::TeleportPath*, std::uint32_t, bool);
-        ResolveRoutedMarkerHandle_t originalResolveRoutedMarkerHandle = nullptr;
+            using ResolveRoutedMarkerHandle_t = RE::RefHandle* (*)(RE::RefHandle*, RE::RefHandle*, RE::TeleportPath*, std::uint32_t, bool);
+            ResolveRoutedMarkerHandle_t resolveRoutedMarkerHandle = nullptr;
 
-        using RouteEntriesShareRootWorldspace_t = bool (*)(RE::TeleportPath*);
-        RouteEntriesShareRootWorldspace_t originalRouteEntriesShareRootWorldspace = nullptr;
+            using RouteEntriesShareRootWorldspace_t = bool (*)(RE::TeleportPath*);
+            RouteEntriesShareRootWorldspace_t routeEntriesShareRootWorldspace = nullptr;
+        }
 
         // Set the route-processing flag for one synchronous call and restore its previous value automatically when that call finishes.
         class ScopedSelectedMapRoutes
@@ -93,12 +96,12 @@ namespace WMS::RoutedMarkerOverride
         RE::RefHandle* BindCustomDestinationMarkerHook(RE::RefHandle* result, RE::BSTArray<RE::MapMenuMarker>* mapMarkers)
         {
             if (!WorldspaceOverride::GetSelectedMapWorldspace()) {
-                return originalBindCustomDestinationMarker(result, mapMarkers);
+                return Trampoline::bindCustomDestinationMarker(result, mapMarkers);
             }
 
             SKSE::log::debug("Processing custom-destination marker routes for the selected map.");
             ScopedSelectedMapRoutes guard;
-            return originalBindCustomDestinationMarker(result, mapMarkers);
+            return Trampoline::bindCustomDestinationMarker(result, mapMarkers);
         }
 
         void AppendQuestMarkersHook(RE::BSTArray<RE::MapMenuMarker>* mapMarkers, void* objectives, std::uint32_t mapMode)
@@ -108,20 +111,20 @@ namespace WMS::RoutedMarkerOverride
             const bool remoteWorldMap = WorldspaceOverride::GetSelectedMapWorldspace() && mapMode == 0;
 
             if (!remoteWorldMap) {
-                originalAppendQuestMarkers(mapMarkers, objectives, mapMode);
+                Trampoline::appendQuestMarkers(mapMarkers, objectives, mapMode);
                 return;
             }
 
             SKSE::log::debug("Processing quest-marker routes for the selected world map.");
             ScopedSelectedMapRoutes guard;
-            originalAppendQuestMarkers(mapMarkers, objectives, mapMode);
+            Trampoline::appendQuestMarkers(mapMarkers, objectives, mapMode);
         }
 
         RE::RefHandle* ResolveRoutedMarkerHandleHook(RE::RefHandle* result, RE::RefHandle* originalHandle, RE::TeleportPath* route, std::uint32_t mapMode, bool validate)
         {
             // These helpers have non-MapMenu callers, so route substitution is allowed only inside one of the scoped calls above.
             if (!processingSelectedMapRoutes) {
-                return originalResolveRoutedMarkerHandle(result, originalHandle, route, mapMode, validate);
+                return Trampoline::resolveRoutedMarkerHandle(result, originalHandle, route, mapMode, validate);
             }
 
             // Our replacement logic cannot return a handle if the caller did not provide an output location.
@@ -138,17 +141,17 @@ namespace WMS::RoutedMarkerOverride
                 return result;
             }
 
-            return originalResolveRoutedMarkerHandle(result, originalHandle, std::addressof(*trimmed), mapMode, validate);
+            return Trampoline::resolveRoutedMarkerHandle(result, originalHandle, std::addressof(*trimmed), mapMode, validate);
         }
 
         bool RouteEntriesShareRootWorldspaceHook(RE::TeleportPath* route)
         {
             if (!processingSelectedMapRoutes) {
-                return originalRouteEntriesShareRootWorldspace(route);
+                return Trampoline::routeEntriesShareRootWorldspace(route);
             }
 
             auto trimmed = BuildSelectedRouteTail(route);
-            return trimmed && originalRouteEntriesShareRootWorldspace(std::addressof(*trimmed));
+            return trimmed && Trampoline::routeEntriesShareRootWorldspace(std::addressof(*trimmed));
         }
     }
 
@@ -160,25 +163,25 @@ namespace WMS::RoutedMarkerOverride
                 "BindCustomDestinationMarker",
                 REL::RelocationID(52186, 53078),
                 BindCustomDestinationMarkerHook,
-                originalBindCustomDestinationMarker
+                Trampoline::bindCustomDestinationMarker
             ) &&
             Hooks::Create(
                 "AppendQuestMarkers",
                 REL::RelocationID(52181, 53073),
                 AppendQuestMarkersHook,
-                originalAppendQuestMarkers
+                Trampoline::appendQuestMarkers
             ) &&
             Hooks::Create(
                 "ResolveRoutedMarkerHandle",
                 REL::RelocationID(52183, 53075),
                 ResolveRoutedMarkerHandleHook,
-                originalResolveRoutedMarkerHandle
+                Trampoline::resolveRoutedMarkerHandle
             ) &&
             Hooks::Create(
                 "RouteEntriesShareRootWorldspace",
                 REL::RelocationID(52193, 53085),
                 RouteEntriesShareRootWorldspaceHook,
-                originalRouteEntriesShareRootWorldspace
+                Trampoline::routeEntriesShareRootWorldspace
             )
         );
     }

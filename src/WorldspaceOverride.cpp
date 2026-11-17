@@ -18,10 +18,13 @@ namespace WMS::WorldspaceOverride
         std::mutex selectionLogLock;
         std::string lastSelectionLog;
 
-        // This alias describes a pointer to a function taking no arguments and returning TESWorldSpace*.
-        // MinHook stores vanilla's callable function here.
-        using ResolveMapWorldSpace_t = RE::TESWorldSpace* (*)();
-        ResolveMapWorldSpace_t originalResolveMapWorldSpace = nullptr;
+        namespace Trampoline
+        {
+            // This alias describes a pointer to a function taking no arguments and returning TESWorldSpace*.
+            // MinHook stores vanilla's callable function here.
+            using ResolveMapWorldSpace_t = RE::TESWorldSpace* (*)();
+            ResolveMapWorldSpace_t resolveMapWorldSpace = nullptr;
+        }
 
         bool IsNewSelectionLog(std::string_view message)
         {
@@ -38,7 +41,7 @@ namespace WMS::WorldspaceOverride
         RE::TESWorldSpace* ResolveMapWorldSpaceHook()
         {
             // Call the trampoline supplied by MinHook to obtain vanilla's answer.
-            auto* actualWorldspace = originalResolveMapWorldSpace();
+            auto* actualWorldspace = Trampoline::resolveMapWorldSpace();
 
             // This resolver is also called by world-map resource lifecycle
             // code outside an open menu. Only an active session is frozen;
@@ -82,7 +85,7 @@ namespace WMS::WorldspaceOverride
     RE::TESWorldSpace* GetActualMapWorldspace()
     {
         // Never call through a null function pointer if installation failed or this function is reached before the detour has been created.
-        return originalResolveMapWorldSpace ? originalResolveMapWorldSpace() : nullptr;
+        return Trampoline::resolveMapWorldSpace ? Trampoline::resolveMapWorldSpace() : nullptr;
     }
 
     RE::TESWorldSpace* GetSelectedMapWorldspace()
@@ -121,7 +124,7 @@ namespace WMS::WorldspaceOverride
             "WMS_ResolveMapWorldSpace",
             REL::RelocationID(52260, 53150),
             ResolveMapWorldSpaceHook,
-            originalResolveMapWorldSpace
+            Trampoline::resolveMapWorldSpace
         );
     }
 }

@@ -16,23 +16,26 @@ namespace WMS::MapMarkerOverride
         using CollectMapMarkerHandles_t = void (*)(RE::TESWorldSpace*, RE::BSTArray<RE::ObjectRefHandle>*, bool);
         static REL::Relocation<CollectMapMarkerHandles_t> collectMapMarkerHandles{};
 
-		// Skyrim's native function to add the player's current location marker to the map.
-		// It takes a pointer to the destination array and a pointer to the player's marker position.
-        using AddCurrentLocationMarker_t = void (*)(RE::BSTArray<RE::MapMenuMarker>*, RE::NiPoint3*);
-        AddCurrentLocationMarker_t originalAddCurrentLocationMarker = nullptr;
+        namespace Trampoline
+        {
+            // Skyrim's native function to add the player's current location marker to the map.
+            // It takes a pointer to the destination array and a pointer to the player's marker position.
+            using AddCurrentLocationMarker_t = void (*)(RE::BSTArray<RE::MapMenuMarker>*, RE::NiPoint3*);
+            AddCurrentLocationMarker_t addCurrentLocationMarker = nullptr;
 
-        // VR also passes the player's marker rotation. Preserve it on native maps.
-        using AddCurrentLocationMarkerVR_t = void (*)(RE::BSTArray<RE::MapMenuMarker>*, RE::NiPoint3*, RE::NiPoint3*);
-        AddCurrentLocationMarkerVR_t originalAddCurrentLocationMarkerVR = nullptr;
+            // VR also passes the player's marker rotation. Preserve it on native maps.
+            using AddCurrentLocationMarkerVR_t = void (*)(RE::BSTArray<RE::MapMenuMarker>*, RE::NiPoint3*, RE::NiPoint3*);
+            AddCurrentLocationMarkerVR_t addCurrentLocationMarkerVR = nullptr;
 
-        // Skyrim's native functions to add ordinary markers from handles to the map.
-        // AE's helper processes one handle; its caller owns the loop.
-        using AddMarkerFromHandleAE_t = std::uint64_t (*)(RE::BSTArray<RE::MapMenuMarker>**, RE::ObjectRefHandle*);
-        AddMarkerFromHandleAE_t originalAddMarkerFromHandleAE = nullptr;
+            // Skyrim's native functions to add ordinary markers from handles to the map.
+            // AE's helper processes one handle; its caller owns the loop.
+            using AddMarkerFromHandleAE_t = std::uint64_t (*)(RE::BSTArray<RE::MapMenuMarker>**, RE::ObjectRefHandle*);
+            AddMarkerFromHandleAE_t addMarkerFromHandleAE = nullptr;
 
-        // SE and VR receive the complete handle array and own the loop themselves.
-        using AddMarkersFromHandlesSE_t = std::uint64_t (*)(RE::BSTArray<RE::ObjectRefHandle>*, RE::BSTArray<RE::MapMenuMarker>**);
-        AddMarkersFromHandlesSE_t originalAddMarkersFromHandlesSE = nullptr;
+            // SE and VR receive the complete handle array and own the loop themselves.
+            using AddMarkersFromHandlesSE_t = std::uint64_t (*)(RE::BSTArray<RE::ObjectRefHandle>*, RE::BSTArray<RE::MapMenuMarker>**);
+            AddMarkersFromHandlesSE_t addMarkersFromHandlesSE = nullptr;
+        }
 
         std::size_t AppendSelectedMapMarkers(RE::BSTArray<RE::MapMenuMarker>* mapMarkers)
         {
@@ -40,10 +43,10 @@ namespace WMS::MapMarkerOverride
             auto* destination = mapMarkers;
 
             if (!REL::Module::IsAE()) {
-                originalAddMarkersFromHandlesSE(std::addressof(selectedMapMarkerHandles), std::addressof(destination));
+                Trampoline::addMarkersFromHandlesSE(std::addressof(selectedMapMarkerHandles), std::addressof(destination));
             } else {
                 for (auto& handle : selectedMapMarkerHandles) {
-                    originalAddMarkerFromHandleAE(std::addressof(destination), std::addressof(handle));
+                    Trampoline::addMarkerFromHandleAE(std::addressof(destination), std::addressof(handle));
                 }
             }
 
@@ -62,9 +65,9 @@ namespace WMS::MapMarkerOverride
 			// If we're not processing a remote map, call the original function to add the player's current location marker.
             if (!selectedWorldspace) {
                 if (REL::Module::IsVR()) {
-                    originalAddCurrentLocationMarkerVR(mapMarkers, playerMarkerPosition, playerMarkerRotation);
+                    Trampoline::addCurrentLocationMarkerVR(mapMarkers, playerMarkerPosition, playerMarkerRotation);
                 } else {
-                    originalAddCurrentLocationMarker(mapMarkers, playerMarkerPosition);
+                    Trampoline::addCurrentLocationMarker(mapMarkers, playerMarkerPosition);
                 }
                 return;
             }
@@ -106,7 +109,7 @@ namespace WMS::MapMarkerOverride
                 suppressActualWorldMarkers = false;
                 return 0;
             } else {
-                return originalAddMarkerFromHandleAE(destination, handle);
+                return Trampoline::addMarkerFromHandleAE(destination, handle);
             }
         }
 
@@ -118,7 +121,7 @@ namespace WMS::MapMarkerOverride
                 suppressActualWorldMarkers = false;
                 return 1;
             } else {
-                return originalAddMarkersFromHandlesSE(handles, destination);
+                return Trampoline::addMarkersFromHandlesSE(handles, destination);
             }
         }
     }
@@ -137,13 +140,13 @@ namespace WMS::MapMarkerOverride
                 "AddCurrentLocationMarkerVR",
                 REL::ID(52184),
                 AddCurrentLocationMarkerVRHook,
-                originalAddCurrentLocationMarkerVR
+                Trampoline::addCurrentLocationMarkerVR
             )) return false;
         } else if (!Hooks::Create(
             "AddCurrentLocationMarker",
             REL::RelocationID(52184, 53076),
             AddCurrentLocationMarkerHook,
-            originalAddCurrentLocationMarker
+            Trampoline::addCurrentLocationMarker
         )) return false;
 
         if (!REL::Module::IsAE()) {
@@ -151,14 +154,14 @@ namespace WMS::MapMarkerOverride
                 "AddMarkersFromHandles",
                 REL::ID(52235),
                 AddMarkersFromHandlesSEHook,
-                originalAddMarkersFromHandlesSE
+                Trampoline::addMarkersFromHandlesSE
             );
         } else {
             return Hooks::Create(
                 "AddMarkerFromHandle",
                 REL::ID(53126),
                 AddMarkerFromHandleAEHook,
-                originalAddMarkerFromHandleAE
+                Trampoline::addMarkerFromHandleAE
             );
         }
     }

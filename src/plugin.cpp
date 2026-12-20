@@ -3,6 +3,7 @@
 #include "MapChooserInput.h"
 #include "MapMenuEvents.h"
 #include "MapMarkerOverride.h"
+#include "MapResourceOverride.h"
 #include "RoutedMarkerOverride.h"
 #include "WorldspaceCatalog.h"
 #include "WorldspaceOverride.h"
@@ -54,9 +55,11 @@ SKSEPluginLoad(const SKSE::LoadInterface* skse)
 
     // Create every detour in a disabled state.
     // If any creation fails, Reset removes all previously created hooks before SKSE rejects the plugin.
-    if (!WMS::WorldspaceOverride::CreateHook() ||
+    if (
+        !WMS::WorldspaceOverride::CreateHook() ||
         !WMS::MapMarkerOverride::CreateHooks() ||
-        !WMS::RoutedMarkerOverride::CreateHooks()
+        !WMS::RoutedMarkerOverride::CreateHooks() ||
+        !WMS::MapResourceOverride::CreateHooks()
     ) {
         WMS::Hooks::Reset();
         return false;

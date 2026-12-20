@@ -62,6 +62,8 @@ add_commonlibsse_plugin(
         src/MapMenuKeyHint.cpp
         src/MapMenuKeyHint.h
         src/MapMarkerOverride.cpp
+        src/MapResourceOverride.cpp
+        src/MapResourceOverride.h
         src/MapSelection.cpp
         src/MapSwitchFlow.cpp
         src/MapSwitchFlow.h

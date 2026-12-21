@@ -6,19 +6,21 @@ without changing the license that applied to any release.
 
 ## Published releases
 
-| Release | Source tag | CommonLibSSE NG | vcpkg baseline |
-| --- | --- | --- | --- |
-| 1.0.0 | `v1.0.0` | `9ea71c54883e65fcafeda3040ccc2bc02a5c9cc6` | `ee12231b20c95013c6638d845d04c91559a1d1ff` |
-| 1.1.0 | `v1.1.0` | `9ea71c54883e65fcafeda3040ccc2bc02a5c9cc6` | `ee12231b20c95013c6638d845d04c91559a1d1ff` |
-| 1.2.0 | `v1.2.0` | `9ea71c54883e65fcafeda3040ccc2bc02a5c9cc6` | `ee12231b20c95013c6638d845d04c91559a1d1ff` |
-| 1.3.0 | `v1.3.0` | `9ea71c54883e65fcafeda3040ccc2bc02a5c9cc6` | `ee12231b20c95013c6638d845d04c91559a1d1ff` |
-| 1.3.1 | `v1.3.1` | `9ea71c54883e65fcafeda3040ccc2bc02a5c9cc6` | `ee12231b20c95013c6638d845d04c91559a1d1ff` |
-| 1.4.0 | `v1.4.0` | `3d81614617910e7f34b33d8750881811b5e36445` | `ee12231b20c95013c6638d845d04c91559a1d1ff` |
-| 1.5.0 | `v1.5.0` | `cce63b4c8aacd2766c21f44b408df92a3ad9e95c` | `00c5775211f45cd08b37fce0484b4cb940e422ab` |
-| 1.6.0 | `v1.6.0` | `cce63b4c8aacd2766c21f44b408df92a3ad9e95c` | `00c5775211f45cd08b37fce0484b4cb940e422ab` |
+| Release tag | CommonLibSSE-NG | vcpkg builtin baseline |
+| --- | --- | --- |
+| [v1.7.1](https://github.com/Apocrypher00/WorldMapSelector/tree/v1.7.1) | 15.6.0, `cce63b4c8aacd2766c21f44b408df92a3ad9e95c` | `00c5775211f45cd08b37fce0484b4cb940e422ab` |
+| [v1.7.0](https://github.com/Apocrypher00/WorldMapSelector/tree/v1.7.0) | 15.6.0, `cce63b4c8aacd2766c21f44b408df92a3ad9e95c` | `00c5775211f45cd08b37fce0484b4cb940e422ab` |
+| [v1.6.0](https://github.com/Apocrypher00/WorldMapSelector/tree/v1.6.0) | 15.6.0, `cce63b4c8aacd2766c21f44b408df92a3ad9e95c` | `00c5775211f45cd08b37fce0484b4cb940e422ab` |
+| [v1.5.0](https://github.com/Apocrypher00/WorldMapSelector/tree/v1.5.0) | 15.6.0, `cce63b4c8aacd2766c21f44b408df92a3ad9e95c` | `00c5775211f45cd08b37fce0484b4cb940e422ab` |
+| [v1.4.0](https://github.com/Apocrypher00/WorldMapSelector/tree/v1.4.0) | 6.7.0, `3d81614617910e7f34b33d8750881811b5e36445` | `ee12231b20c95013c6638d845d04c91559a1d1ff` |
+| [v1.3.1](https://github.com/Apocrypher00/WorldMapSelector/tree/v1.3.1) | 4.39.0, `9ea71c54883e65fcafeda3040ccc2bc02a5c9cc6` | `ee12231b20c95013c6638d845d04c91559a1d1ff` |
+| [v1.3.0](https://github.com/Apocrypher00/WorldMapSelector/tree/v1.3.0) | 4.39.0, `9ea71c54883e65fcafeda3040ccc2bc02a5c9cc6` | `ee12231b20c95013c6638d845d04c91559a1d1ff` |
+| [v1.2.0](https://github.com/Apocrypher00/WorldMapSelector/tree/v1.2.0) | 4.39.0, `9ea71c54883e65fcafeda3040ccc2bc02a5c9cc6` | `ee12231b20c95013c6638d845d04c91559a1d1ff` |
+| [v1.1.0](https://github.com/Apocrypher00/WorldMapSelector/tree/v1.1.0) | 4.39.0, `9ea71c54883e65fcafeda3040ccc2bc02a5c9cc6` | `ee12231b20c95013c6638d845d04c91559a1d1ff` |
+| [v1.0.0](https://github.com/Apocrypher00/WorldMapSelector/tree/v1.0.0) | 4.39.0, `9ea71c54883e65fcafeda3040ccc2bc02a5c9cc6` | `ee12231b20c95013c6638d845d04c91559a1d1ff` |
 
 Releases through 1.3.1 use CommonLibSSE NG 4.39.0 under its MIT license.
-Release 1.4.0 uses CommonLibSSE NG 6.7.0; releases 1.5.0 and 1.6.0 use 15.6.0,
+Release 1.4.0 uses CommonLibSSE NG 6.7.0; releases 1.5.0 through 1.7.1 use 15.6.0,
 under GPL-3.0-or-later with its Modding and Linking Exceptions.
 WorldMapSelector's own source remains released under the
 Unlicense. See [LICENSING.md](LICENSING.md) and

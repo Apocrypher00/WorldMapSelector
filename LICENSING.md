@@ -21,7 +21,7 @@ notice requirements.
 
 The complete CommonLibSSE NG terms are preserved in the pinned submodule:
 
-- `extern/CommonLibVR/COPYING`
+- `extern/CommonLibVR/COPYING.txt`
 - `extern/CommonLibVR/EXCEPTIONS.md`
 
 They are also included in packaged binary releases. This treatment of the combined

@@ -34,7 +34,7 @@ builtin baseline, and the CommonLibSSE NG Git submodule commit.
 ## License terms
 
 The complete GPL text and exceptions for CommonLibSSE NG are present in its
-checked-in Git submodule at `extern/CommonLibVR/COPYING` and
+checked-in Git submodule at `extern/CommonLibVR/COPYING.txt` and
 `extern/CommonLibVR/EXCEPTIONS.md`. Exact license texts for vcpkg
 dependencies are installed under each package's `share/<package>/copyright`
 path during the build.

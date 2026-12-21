@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.21)
 
 project(
     WorldMapSelector
-    VERSION 1.7.0
+    VERSION 1.7.1
     LANGUAGES CXX
 )
 
@@ -13,6 +13,15 @@ string(JSON vcpkgVersion GET "${vcpkgManifest}" "version-string")
 if(NOT "${vcpkgVersion}" STREQUAL "${PROJECT_VERSION}")
     message(FATAL_ERROR
         "Project version ${PROJECT_VERSION} does not match vcpkg manifest version ${vcpkgVersion}.")
+endif()
+
+# Require the source-revision entry before building a new release.
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/SOURCES.md")
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/SOURCES.md" releaseSources)
+string(FIND "\n${releaseSources}" "\n| [v${PROJECT_VERSION}](" releaseSourceEntry)
+if(releaseSourceEntry EQUAL -1)
+    message(FATAL_ERROR
+        "SOURCES.md is missing the release entry for ${PROJECT_VERSION} (v${PROJECT_VERSION}).")
 endif()
 
 set(CMAKE_CXX_STANDARD 23)

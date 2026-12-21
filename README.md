@@ -47,7 +47,7 @@ Supported Skyrim runtimes (Steam unless marked GOG):
 
 Install the SKSE build and Address Library database matching the exact Skyrim
 runtime. GOG requires the GOG SKSE build, not the Steam build with the same
-version number. VR requires SKSEVR and VR Address Library **0.312.0 or newer**.
+version number. VR requires SKSEVR and VR Address Library **0.322.0 or newer**.
 The same WorldMapSelector DLL supports Steam SE/AE, GOG, and VR.
 
 Skyrim `1.6.317` is not supported because its matching official SKSE `2.1.0`
@@ -68,7 +68,7 @@ control panels, including when SkyUI VR is installed.
 - [SKSE64 or SKSEVR](https://skse.silverlock.org/), using the matching version listed
   above for the installed Skyrim runtime
 - SE/AE/GOG: [Address Library for SKSE Plugins](https://www.nexusmods.com/skyrimspecialedition/mods/32444), with the database matching the installed Skyrim runtime
-- VR: [VR Address Library for SKSEVR](https://www.nexusmods.com/skyrimspecialedition/mods/58101), version **0.312.0 or newer**
+- VR: [VR Address Library for SKSEVR](https://www.nexusmods.com/skyrimspecialedition/mods/58101), version **0.322.0 or newer**
 - [Latest Microsoft Visual C++ Redistributable (x64)](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist)
 
 CommonLibSSE NG and MinHook are linked into the plugin; users do not install
@@ -129,7 +129,7 @@ values. Its defaults are:
 | `ShowCancelButton` | `true` | Shows a visible Cancel button in the chooser. Escape, Tab, and controller Cancel inputs remain available when hidden. |
 | `ShowClearSelectionButton` | `true` | Shows the option that returns map selection to Skyrim. When hidden, every chooser choice explicitly selects a map. |
 | `IncludedWorldspaces` | *(empty)* | Comma-separated EditorIDs allowed in the chooser. An empty value includes every valid map. |
-| `ExcludedWorldspaces` | `Falskaar,VRPlayroom` | Comma-separated EditorIDs that are omitted from the map chooser. |
+| `ExcludedWorldspaces` | `VRPlayroom` | Comma-separated EditorIDs that are omitted from the map chooser. |
 
 Worldspace lists are case-insensitive. When an EditorID appears in both lists,
 `ExcludedWorldspaces` takes priority.
@@ -145,9 +145,6 @@ changing any INI setting.
 
 ## Known Issues
 
-- **Falskaar is incompatible with remote map selection.** Opening its remote map
-  can leave Skyrim unable to complete later world transitions. Falskaar is
-  excluded by default; removing it from `ExcludedWorldspaces` is not recommended.
 - Compatibility with custom replacements for the MapMenu interface needs
   broader testing.
 

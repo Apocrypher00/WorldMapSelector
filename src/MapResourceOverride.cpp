@@ -7,11 +7,11 @@ namespace WMS::MapResourceOverride
     namespace
     {
         // MinHook stores a callable copy of each native function here.
-        // Both map resource loaders accept an output-slot pointer, the terrain node, its LOD level and tile coordinates.
+        // Both map resource loaders accept a reference to the output handle, the terrain node, its LOD level and tile coordinates.
         // Their result is a 32-bit status.
         namespace Trampoline
         {
-            using LoadMapResource_t = std::uint32_t (*)(void**, RE::BGSTerrainNode*, std::uint32_t, std::int16_t, std::int16_t);
+            using LoadMapResource_t = std::int32_t (*)(void*&, RE::BGSTerrainNode*, std::uint32_t, std::int16_t, std::int16_t);
             LoadMapResource_t loadTerrainChunk = nullptr;
             LoadMapResource_t loadDistantObjectBlock = nullptr;
 
@@ -74,14 +74,14 @@ namespace WMS::MapResourceOverride
 
         // Scope the terrain loader's first selector call.
         // Then let native code perform all resource allocation, queuing, waiting and reference management.
-        std::uint32_t LoadTerrainChunkHook(void** output, RE::BGSTerrainNode* node, std::uint32_t level, std::int16_t x, std::int16_t y)
+        std::int32_t LoadTerrainChunkHook(void*& output, RE::BGSTerrainNode* node, std::uint32_t level, std::int16_t x, std::int16_t y)
         {
             QueuedLoadingScope scope(IsSelectedMapResource(node));
             return Trampoline::loadTerrainChunk(output, node, level, x, y);
         }
 
         // Object LOD uses the same selector and call contract, but its own native loader.
-        std::uint32_t LoadDistantObjectBlockHook(void** output, RE::BGSTerrainNode* node, std::uint32_t level, std::int16_t x, std::int16_t y)
+        std::int32_t LoadDistantObjectBlockHook(void*& output, RE::BGSTerrainNode* node, std::uint32_t level, std::int16_t x, std::int16_t y)
         {
             QueuedLoadingScope scope(IsSelectedMapResource(node));
             return Trampoline::loadDistantObjectBlock(output, node, level, x, y);
@@ -92,13 +92,10 @@ namespace WMS::MapResourceOverride
     {
         // Prepare the selector first, then the two loaders.
         // The plugin entry point enables all hooks together and resets them if any creation fails.
-        // VariantID resolves the first two values as SE and AE Address Library IDs and the third value as a VR executable-relative offset.
-        // The selector and object loader are not yet mapped in VR Address Library.
-        // The terrain loader is mapped in VR Address Library 0.312.0 and newer verified releases.
 
         if (!Hooks::Create(
-            "UseQueuedLoading",
-            REL::VariantID(68460, 69813, 0xC890D0),
+            "BSResource::UseQueuedLoading",
+            REL::RelocationID(68460, 69813),
             UseQueuedLoadingHook,
             Trampoline::useQueuedLoading
         )) return false;
@@ -112,7 +109,7 @@ namespace WMS::MapResourceOverride
 
         return Hooks::Create(
             "BGSDistantObjectBlock::Load",
-            REL::VariantID(30736, 31574, 0x4B1260),
+            REL::RelocationID(30736, 31574),
             LoadDistantObjectBlockHook,
             Trampoline::loadDistantObjectBlock
         );

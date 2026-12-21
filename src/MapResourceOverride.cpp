@@ -92,13 +92,10 @@ namespace WMS::MapResourceOverride
     {
         // Prepare the selector first, then the two loaders.
         // The plugin entry point enables all hooks together and resets them if any creation fails.
-        // VariantID resolves the first two values as SE and AE Address Library IDs and the third value as a VR executable-relative offset.
-        // The selector and object loader are not yet mapped in VR Address Library.
-        // The terrain loader is mapped in VR Address Library 0.312.0 and newer verified releases.
 
         if (!Hooks::Create(
             "UseQueuedLoading",
-            REL::VariantID(68460, 69813, 0xC890D0),
+            REL::RelocationID(68460, 69813),
             UseQueuedLoadingHook,
             Trampoline::useQueuedLoading
         )) return false;
@@ -112,7 +109,7 @@ namespace WMS::MapResourceOverride
 
         return Hooks::Create(
             "BGSDistantObjectBlock::Load",
-            REL::VariantID(30736, 31574, 0x4B1260),
+            REL::RelocationID(30736, 31574),
             LoadDistantObjectBlockHook,
             Trampoline::loadDistantObjectBlock
         );

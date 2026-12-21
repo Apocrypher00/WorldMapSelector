@@ -129,7 +129,7 @@ values. Its defaults are:
 | `ShowCancelButton` | `true` | Shows a visible Cancel button in the chooser. Escape, Tab, and controller Cancel inputs remain available when hidden. |
 | `ShowClearSelectionButton` | `true` | Shows the option that returns map selection to Skyrim. When hidden, every chooser choice explicitly selects a map. |
 | `IncludedWorldspaces` | *(empty)* | Comma-separated EditorIDs allowed in the chooser. An empty value includes every valid map. |
-| `ExcludedWorldspaces` | `Falskaar,VRPlayroom` | Comma-separated EditorIDs that are omitted from the map chooser. |
+| `ExcludedWorldspaces` | `VRPlayroom` | Comma-separated EditorIDs that are omitted from the map chooser. |
 
 Worldspace lists are case-insensitive. When an EditorID appears in both lists,
 `ExcludedWorldspaces` takes priority.
@@ -145,9 +145,6 @@ changing any INI setting.
 
 ## Known Issues
 
-- **Falskaar is incompatible with remote map selection.** Opening its remote map
-  can leave Skyrim unable to complete later world transitions. Falskaar is
-  excluded by default; removing it from `ExcludedWorldspaces` is not recommended.
 - Compatibility with custom replacements for the MapMenu interface needs
   broader testing.
 
